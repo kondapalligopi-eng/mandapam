@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MANDAPAMS } from '@/data/mandapams';
+import { WeddingScene } from '@/components/WeddingScene';
 
 // Festive gradient palette — cycled across the Karnataka city tiles.
 const CITY_TINTS = [
@@ -126,16 +127,10 @@ export function Home() {
             </div>
           </div>
 
-          {/* Right ornament */}
-          <div className="hidden lg:flex justify-end">
-            <div className="relative w-44 h-44">
-              <div className="absolute inset-0 rounded-full bg-gradient-to-br from-yellow-300/60 via-fuchsia-400/40 to-teal-300/30 blur-3xl" />
-              <div className="relative h-full flex items-center justify-center text-[100px] drop-shadow-2xl">
-                🛕
-              </div>
-              <span className="absolute top-2 right-0 text-3xl drop-shadow-2xl">🌸</span>
-              <span className="absolute bottom-4 left-0 text-2xl drop-shadow-2xl">🪔</span>
-              <span className="absolute top-1/2 left-0 text-xl drop-shadow-2xl">🎊</span>
+          {/* Animated wedding scene */}
+          <div className="hidden lg:flex justify-center items-center">
+            <div className="w-full max-w-[340px]">
+              <WeddingScene />
             </div>
           </div>
         </div>

@@ -13,6 +13,17 @@ const CAP_BUCKETS = [
   { label: '1,000 – 1,499', min: 1000, max: 1499 },
   { label: '1,500 & above', min: 1500, max: Infinity },
 ];
+
+const BUDGET_BUCKETS = [
+  { label: 'Budget Friendly', sub: 'Under ₹75K', icon: '💰', tint: 'from-rose-400 to-rose-200', min: 0, max: 74999 },
+  { label: 'Value For Money', sub: '₹75K – ₹1.5L', icon: '✨', tint: 'from-emerald-400 to-emerald-200', min: 75000, max: 150000 },
+  { label: 'Premium', sub: '₹1.5L – ₹3L', icon: '👑', tint: 'from-amber-400 to-amber-200', min: 150001, max: 300000 },
+  { label: 'Luxury', sub: '₹3L & above', icon: '💎', tint: 'from-violet-400 to-fuchsia-200', min: 300001, max: Infinity },
+];
+
+// Some districts are colloquially known by a city name.
+const prettyDistrict = (d: string) => (d === 'Bengaluru Urban' ? 'Bengaluru' : d === 'Dakshina Kannada' ? 'Mangaluru' : d);
+
 // Derive a browseable venue "type" from the venue name.
 const venueType = (m: Mandapam): string => {
   const n = m.name.toLowerCase();
@@ -58,6 +69,7 @@ export function Mandapams() {
   const [localities, setLocalities] = useState<Set<string>>(new Set());
   const [localitySearch, setLocalitySearch] = useState('');
   const [capBuckets, setCapBuckets] = useState<Set<number>>(new Set());
+  const [priceBuckets, setPriceBuckets] = useState<Set<number>>(new Set());
   const [deals, setDeals] = useState(false);
   const [awardWinners, setAwardWinners] = useState(false);
   const [view, setView] = useState<'list' | 'images' | 'map'>('list');
@@ -120,9 +132,13 @@ export function Mandapams() {
         const ok = [...capBuckets].some((i) => m.capacityMax >= CAP_BUCKETS[i].min && m.capacityMin <= CAP_BUCKETS[i].max);
         if (!ok) return false;
       }
+      if (priceBuckets.size) {
+        const ok = [...priceBuckets].some((i) => m.priceFrom >= BUDGET_BUCKETS[i].min && m.priceFrom <= BUDGET_BUCKETS[i].max);
+        if (!ok) return false;
+      }
       return true;
     });
-  }, [query, district, taluk, types, localities, capBuckets, deals, awardWinners]);
+  }, [query, district, taluk, types, localities, capBuckets, priceBuckets, deals, awardWinners]);
 
   const onDistrictChange = (value: string) => {
     setDistrict(value);
@@ -143,6 +159,7 @@ export function Mandapams() {
     setLocalities(new Set());
     setLocalitySearch('');
     setCapBuckets(new Set());
+    setPriceBuckets(new Set());
     setDeals(false);
     setAwardWinners(false);
   };
@@ -189,12 +206,18 @@ export function Mandapams() {
                 className="text-2xl sm:text-3xl lg:text-4xl text-maroon-900"
                 style={{ fontFamily: '"Plus Jakarta Sans", Inter, system-ui, sans-serif', fontWeight: 800, letterSpacing: '-0.02em' }}
               >
-                Wedding Venues {district || 'Karnataka'}
+                Wedding Venues in {district ? prettyDistrict(district) : 'Karnataka'}
               </h1>
               <p className="text-sm text-warm-600 mt-2 leading-relaxed">
                 From luxurious resorts to charming heritage halls, our wedding venues across Karnataka
                 offer something for every couple — compare capacity, pricing and photos, then enquire directly.
               </p>
+              <Link
+                to="/list-your-mandapam"
+                className="inline-flex items-center gap-1.5 mt-3 text-sm font-semibold text-maroon-700 hover:text-maroon-900 hover:underline"
+              >
+                <span aria-hidden="true">＋</span> List your mandapam
+              </Link>
             </div>
 
             <form
@@ -242,6 +265,25 @@ export function Mandapams() {
                   </label>
                 ))}
               </div>
+            </div>
+
+            <div className="rounded-2xl border-2 border-cream-200 bg-white p-5">
+              <h3 className="text-sm font-bold tracking-[0.12em] uppercase text-maroon-900 mb-3">Budget</h3>
+              <select
+                value={priceBuckets.size === 1 ? [...priceBuckets][0] : ''}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setPriceBuckets(v === '' ? new Set() : new Set([Number(v)]));
+                }}
+                className={`w-full px-3 py-2 border-2 border-warm-300 rounded-md bg-white text-sm cursor-pointer ${priceBuckets.size ? 'text-warm-800' : 'text-warm-500'}`}
+              >
+                <option value="">All budgets</option>
+                {BUDGET_BUCKETS.map((b, i) => (
+                  <option key={b.label} value={i} className="text-warm-800">
+                    {b.icon} {b.label} · {b.sub}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div className="rounded-2xl border-2 border-cream-200 bg-white p-5 space-y-4">
